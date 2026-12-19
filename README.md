@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Perro Bendito Estudio
 
-## Getting Started
+Full-stack website for **Perro Bendito Estudio**, a studio offering classes and marketing services, with a public site and a custom admin CMS. Built with Next.js (App Router), React, TypeScript, Prisma and PostgreSQL, and deployed on Vercel.
 
-First, run the development server:
+**Live demo:** https://perrobendito.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Public site:** home, classes (`/clases` and `/clases/[slug]`), marketing services (`/marketing` and `/marketing/[slug]`), about (`/quienes-somos`) and contact (`/contacto`).
+- **Contact form:** validated with Zod in a Server Action and stored in the database.
+- **Admin CMS (`/admin`):**
+  - Manage classes, teachers, marketing services and FAQs (create, edit, delete).
+  - Review contact messages.
+  - "Personalizar" screens to edit the content of the home, classes, marketing, about and contact pages.
+  - Upload images and videos from the admin straight to Vercel Blob (client uploads; only logged-in admins can get an upload token).
+- **Admin authentication:** login checks the password against a bcrypt hash, and the session is a signed JWT (jose) stored in an httpOnly cookie. `proxy.ts` redirects unauthenticated requests to `/admin/*` to the login page.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Next.js 16, React 19, TypeScript
+- Tailwind CSS 4
+- Prisma 6 with PostgreSQL (models: `AdminUser`, `Teacher`, `ClassItem`, `ServiceItem`, `Faq`, `ContentBlock`, `ContactSubmission`)
+- Vercel Blob (`@vercel/blob`)
+- Server Actions, jose, bcryptjs, Zod
 
-## Learn More
+## Getting started
 
-To learn more about Next.js, take a look at the following resources:
+1. Install dependencies:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   npm install
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2. Copy `.env.example` to `.env` and fill in the variables:
 
-## Deploy on Vercel
+   ```
+   DATABASE_URL, DIRECT_URL, AUTH_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, BLOB_READ_WRITE_TOKEN
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. Apply migrations and seed the database:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```bash
+   npx prisma migrate deploy
+   npm run db:seed
+   ```
+
+4. Run the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open [http://localhost:3000](http://localhost:3000). The admin is at [http://localhost:3000/admin](http://localhost:3000/admin).
